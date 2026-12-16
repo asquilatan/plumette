@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 from pathlib import Path
-import re
 from typing import Any
 
 from .media import SUPPORTED_MEDIA_EXTS, Image, MediaAsset, Svg, coerce_media
@@ -154,7 +154,7 @@ class Chrome:
         if self.logo_height_in <= 0:
             raise ValueError(f"logo_height_in must be positive, got {self.logo_height_in}")
 
-    def with_(self, **overrides: Any) -> "Chrome":
+    def with_(self, **overrides: Any) -> Chrome:
         if "logo" in overrides and overrides["logo"] is not None:
             overrides["logo"] = coerce_media(overrides["logo"])
         return replace(self, **overrides)
@@ -261,7 +261,7 @@ class Theme:
         background: BackgroundInput = None,
         background_fit: str = "cover",
         **overrides: Any,
-    ) -> "Theme":
+    ) -> Theme:
         """Return a derived Theme with convenient high-level or token-level overrides."""
         updates = dict(overrides)
         if aspect is not None:

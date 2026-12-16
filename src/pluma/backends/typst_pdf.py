@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 import tempfile
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import typst
@@ -733,8 +733,10 @@ def _render_slide(
             theme.cover_title_pt if slide.kind == "cover" else theme.section_title_pt
         )
         parts = [
-            f'text(font: {title_fonts}, size: {title_pt:.2f}pt, weight: "light", '
-            f'fill: rgb("{theme.text_color}"))[{_render_inline(slide.title or "", theme)}]'
+            (
+                f'text(font: {title_fonts}, size: {title_pt:.2f}pt, weight: "light", '
+                f'fill: rgb("{theme.text_color}"))[{_render_inline(slide.title or "", theme)}]'
+            )
         ]
         if slide.subtitle:
             parts.append(
@@ -803,7 +805,7 @@ def _render_slide(
     )
 
 
-def _build_typst_document(deck: "Deck", assets: _AssetRegistry) -> str:
+def _build_typst_document(deck: Deck, assets: _AssetRegistry) -> str:
     total = len(deck.slides)
     chunks = [_TYPST_PREAMBLE]
     if not deck.slides:
@@ -822,7 +824,7 @@ def _build_typst_document(deck: "Deck", assets: _AssetRegistry) -> str:
     return "\n".join(chunks)
 
 
-def render_deck_to_typst(deck: "Deck") -> str:
+def render_deck_to_typst(deck: Deck) -> str:
     """Render a Deck into Typst markup without writing files (for inspection/debugging)."""
     assets = _AssetRegistry(root_dir=None)
     return _build_typst_document(deck, assets)
@@ -859,7 +861,7 @@ def _query_overflows(
     return issues
 
 
-def check_layout_overflows(deck: "Deck") -> list[ValidationIssue]:
+def check_layout_overflows(deck: Deck) -> list[ValidationIssue]:
     """Run Typst layout measurement to detect any slides that overflow at floor scale."""
     with tempfile.TemporaryDirectory(prefix="pluma_") as tmp:
         root_dir = Path(tmp)
@@ -870,7 +872,7 @@ def check_layout_overflows(deck: "Deck") -> list[ValidationIssue]:
         return _query_overflows(typ_file, root_dir, deck.font_paths)
 
 
-def compile_deck_pdf(deck: "Deck", *, strict: bool = False) -> bytes:
+def compile_deck_pdf(deck: Deck, *, strict: bool = False) -> bytes:
     """Compile a Deck to vector PDF bytes."""
     static_issues = validate_deck(deck)
     errors = [i for i in static_issues if i.severity == "error"]
@@ -901,7 +903,7 @@ def compile_deck_pdf(deck: "Deck", *, strict: bool = False) -> bytes:
 
 
 def compile_deck_pngs(
-    deck: "Deck", *, ppi: float = 144.0, strict: bool = False
+    deck: Deck, *, ppi: float = 144.0, strict: bool = False
 ) -> list[bytes]:
     """Compile every slide of a Deck directly to PNG image bytes."""
     static_issues = validate_deck(deck)

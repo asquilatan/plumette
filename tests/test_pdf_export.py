@@ -1,13 +1,13 @@
 """End-to-end PDF and PNG compilation tests verified with PyMuPDF."""
 
+import struct
+import zlib
 from pathlib import Path
+
 import pymupdf
 import pytest
 
-from pluma import Chrome, Deck, Image, PlumaValidationError, Slide, Svg
-
-import struct
-import zlib
+from pluma import Deck, Image, PlumaValidationError, Slide, Svg
 
 
 def _make_png() -> bytes:

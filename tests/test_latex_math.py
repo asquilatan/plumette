@@ -32,7 +32,7 @@ def test_latex_translations_and_typst_compilation(
         assert sub in converted, f"Expected {sub!r} in {converted!r}"
 
     # Every translated expression must compile cleanly in Typst
-    pdf = typst.compile(f"$ {converted} $".encode("utf-8"), format="pdf")
+    pdf = typst.compile(f"$ {converted} $".encode(), format="pdf")
     assert isinstance(pdf, bytes) and pdf.startswith(b"%PDF")
 
 

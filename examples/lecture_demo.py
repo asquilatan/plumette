@@ -37,15 +37,19 @@ def build_demo_deck() -> Deck:
             (
                 "**One-to-one**",
                 [
-                    "Maps one entity instance to a single target via **@OneToOne** "
-                    "with *cascading* and __lifecycle__ sync."
+                    (
+                        "Maps one entity instance to a single target via **@OneToOne** "
+                        "with *cascading* and __lifecycle__ sync."
+                    )
                 ],
             ),
             (
                 "**One-to-many**",
                 [
-                    "Parent holds a collection via **@OneToMany**; indexed joins run in "
-                    "$O(n \\log n)$ with ==batch fetching==."
+                    (
+                        "Parent holds a collection via **@OneToMany**; indexed joins run in "
+                        "$O(n \\log n)$ with ==batch fetching==."
+                    )
                 ],
             ),
             (

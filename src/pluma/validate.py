@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Literal
 from .richtext import strip_inline
 
 if TYPE_CHECKING:
-    from .model import Block, Container, Deck
+    from .model import Container, Deck
 
 Severity = Literal["warning", "error"]
 
@@ -35,7 +35,7 @@ class PlumaValidationError(RuntimeError):
 
 
 def _check_container(
-    container: "Container",
+    container: Container,
     slide_idx: int,
     issues: list[ValidationIssue],
     *,
@@ -147,7 +147,7 @@ def _check_container(
 
 
 def validate_deck(
-    deck: "Deck",
+    deck: Deck,
     *,
     max_title_chars: int = 80,
     max_top_items: int = 8,

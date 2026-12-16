@@ -7,8 +7,8 @@ scripts) into native Typst math expressions with zero network dependencies.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 # Direct 0-argument LaTeX command -> Typst math symbol/operator
 _SYMBOLS: dict[str, str] = {

@@ -30,7 +30,7 @@ class TextNode:
 @dataclass(frozen=True)
 class StyledNode:
     kind: StyleKind
-    children: tuple["InlineNode", ...]
+    children: tuple[InlineNode, ...]
     value: str | None = None  # hex color for kind == "color"
 
 
@@ -139,13 +139,8 @@ def _find_closing_single_star(text: str, start: int) -> int:
             while run_end < n and text[run_end] == "*":
                 run_end += 1
             run_len = run_end - i
-            if run_len == 1:
-                if i > start and not text[i - 1].isspace():
-                    return i
-            elif run_len == 3:
-                # e.g. `**bold *italic***` -> first `*` closes italic
-                if i > start and not text[i - 1].isspace():
-                    return i
+            if run_len in (1, 3) and i > start and not text[i - 1].isspace():
+                return i
             # run_len == 2 is an inner `**` delimiter; keep scanning past it
             i = run_end
             continue

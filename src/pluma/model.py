@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Sequence
+from typing import Any, Literal
 
 from .media import Image, MediaAsset, Svg, coerce_media
 from .style import (
@@ -247,7 +248,7 @@ class SpacerBlock:
 
 @dataclass(frozen=True)
 class ColumnSplit:
-    columns: tuple["Container", ...]
+    columns: tuple[Container, ...]
     ratios: tuple[float, ...]
     gap: float | None = None
     valign: str = "top"
@@ -264,7 +265,7 @@ class ColumnSplit:
 
 @dataclass(frozen=True)
 class RowSplit:
-    rows: tuple["Container", ...]
+    rows: tuple[Container, ...]
     ratios: tuple[float, ...]
     gap: float | None = None
 
@@ -279,8 +280,8 @@ class RowSplit:
 
 @dataclass(frozen=True)
 class CompareSplit:
-    left: "Container"
-    right: "Container"
+    left: Container
+    right: Container
     arrow: bool = True
     gap: float | None = None
     valign: str = "top"
@@ -319,7 +320,7 @@ class Container:
     def __init__(self) -> None:
         self.blocks: list[Block] = []
 
-    def heading(self, text: str, *, size: float | None = None, align: str = "left") -> "Container":
+    def heading(self, text: str, *, size: float | None = None, align: str = "left") -> Container:
         if align not in {"left", "center", "right"}:
             raise ValueError(f"align must be 'left', 'center', or 'right', got {align!r}")
         self.blocks.append(HeadingBlock(text=str(text), size=size, align=align))
@@ -332,7 +333,7 @@ class Container:
         size: float | None = None,
         align: str = "left",
         color: str | tuple[int, int, int] | None = None,
-    ) -> "Container":
+    ) -> Container:
         if align not in {"left", "center", "right"}:
             raise ValueError(f"align must be 'left', 'center', or 'right', got {align!r}")
         norm_color = normalize_color(color) if color is not None else None
@@ -349,7 +350,7 @@ class Container:
         items: Sequence[str | dict[str, Any] | tuple[str, Sequence[Any]] | ListItem],
         *,
         size: float | None = None,
-    ) -> "Container":
+    ) -> Container:
         normalized = _normalize_list_items(items)
         if normalized:
             self.blocks.append(BulletListBlock(items=normalized, size=size))
@@ -361,7 +362,7 @@ class Container:
         *,
         start: int = 1,
         size: float | None = None,
-    ) -> "Container":
+    ) -> Container:
         normalized = _normalize_list_items(items)
         if normalized:
             self.blocks.append(NumberedListBlock(items=normalized, start=start, size=size))
@@ -376,7 +377,7 @@ class Container:
         fit: str = "contain",
         max_height: float | None = None,
         align: str = "center",
-    ) -> "Container":
+    ) -> Container:
         if fit not in {"contain", "cover", "stretch"}:
             raise ValueError(f"fit must be 'contain', 'cover', or 'stretch', got {fit!r}")
         if align not in {"left", "center", "right"}:
@@ -403,7 +404,7 @@ class Container:
         fit: str = "contain",
         max_height: float | None = None,
         align: str = "center",
-    ) -> "Container":
+    ) -> Container:
         """Place an Svg object (or inline SVG markup wrapped into an Svg)."""
         asset = svg if isinstance(svg, Svg) else Svg(svg)
         return self.image(
@@ -426,7 +427,7 @@ class Container:
         border: bool = True,
         line_numbers: bool = False,
         font_size: float | None = None,
-    ) -> "Container":
+    ) -> Container:
         hl_lines = tuple(int(n) for n in (highlight_lines or ()))
         hl_spans = tuple(str(s) for s in (highlight_spans or ()) if s)
         self.blocks.append(
@@ -452,7 +453,7 @@ class Container:
         align: Sequence[str] | None = None,
         caption: str | None = None,
         font_size: float | None = None,
-    ) -> "Container":
+    ) -> Container:
         hdrs = tuple(str(h) for h in headers)
         if not hdrs:
             raise ValueError("Table headers cannot be empty.")
@@ -491,7 +492,7 @@ class Container:
         *,
         caption: str | None = None,
         size: float | None = None,
-    ) -> "Container":
+    ) -> Container:
         self.blocks.append(MathBlock(latex=str(latex), caption=caption, size=size))
         return self
 
@@ -502,14 +503,14 @@ class Container:
         title: str | None = None,
         accent: str | tuple[int, int, int] | None = None,
         size: float | None = None,
-    ) -> "Container":
+    ) -> Container:
         norm_accent = normalize_color(accent) if accent is not None else None
         self.blocks.append(
             CalloutBlock(text=str(text), title=title, accent=norm_accent, size=size)
         )
         return self
 
-    def spacer(self, height_in: float = 0.25) -> "Container":
+    def spacer(self, height_in: float = 0.25) -> Container:
         if height_in <= 0:
             raise ValueError(f"spacer height_in must be positive, got {height_in}")
         self.blocks.append(SpacerBlock(height_in=float(height_in)))
@@ -520,7 +521,7 @@ class Container:
         *ratios: float,
         gap: float | None = None,
         valign: str = "top",
-    ) -> tuple["Container", ...]:
+    ) -> tuple[Container, ...]:
         """Divide horizontally into N sub-containers with proportional widths."""
         if valign not in {"top", "center", "bottom"}:
             raise ValueError(f"valign must be 'top', 'center', or 'bottom', got {valign!r}")
@@ -535,7 +536,7 @@ class Container:
         *,
         gap: float | None = None,
         valign: str = "top",
-    ) -> tuple["Container", "Container"]:
+    ) -> tuple[Container, Container]:
         """Shorthand 2-column horizontal split: accepts 0.30 or 30 for a 30/70 split."""
         r = float(left_ratio)
         if 1.0 < r < 100.0:
@@ -551,7 +552,7 @@ class Container:
         self,
         *ratios: float,
         gap: float | None = None,
-    ) -> tuple["Container", ...]:
+    ) -> tuple[Container, ...]:
         """Divide vertically into N stacked sub-containers."""
         norm = _normalize_ratios(ratios)
         sub_rows = tuple(Container() for _ in norm)
@@ -564,7 +565,7 @@ class Container:
         gap: float | None = None,
         arrow: bool = True,
         valign: str = "top",
-    ) -> tuple["Container", "Container"]:
+    ) -> tuple[Container, Container]:
         """Side-by-side before/after comparison layout with an optional center arrow."""
         if valign not in {"top", "center", "bottom"}:
             raise ValueError(f"valign must be 'top', 'center', or 'bottom', got {valign!r}")
@@ -619,7 +620,7 @@ class Slide(Container):
         background: BackgroundInput = None,
         background_fit: str = "cover",
         theme: Theme | None = None,
-    ) -> "Slide":
+    ) -> Slide:
         return cls(
             title=title,
             subtitle=subtitle,
@@ -638,7 +639,7 @@ class Slide(Container):
         background: BackgroundInput = None,
         background_fit: str = "cover",
         theme: Theme | None = None,
-    ) -> "Slide":
+    ) -> Slide:
         return cls(
             title=title,
             subtitle=subtitle,
@@ -658,7 +659,7 @@ class Slide(Container):
         background_fit: str = "cover",
         max_height: float | None = None,
         theme: Theme | None = None,
-    ) -> "Slide":
+    ) -> Slide:
         s = cls(
             title=None,
             kind="bumper",
@@ -834,7 +835,7 @@ class Deck:
             )
         )
 
-    def check(self, *, layout: bool = False) -> list["ValidationIssue"]:
+    def check(self, *, layout: bool = False) -> list[ValidationIssue]:
         """Run readability and asset checks; pass layout=True to also detect overflows."""
         from .validate import validate_deck
 
@@ -895,4 +896,4 @@ class Deck:
 
 
 # Avoid circular runtime import for type checkers
-from .validate import ValidationIssue  # noqa: E402, F401
+from .validate import ValidationIssue

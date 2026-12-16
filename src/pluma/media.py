@@ -75,14 +75,14 @@ class Image:
             object.__setattr__(self, "fmt", resolved_fmt)
 
     @classmethod
-    def from_file(cls, path: str | Path, *, alt: str | None = None) -> "Image":
+    def from_file(cls, path: str | Path, *, alt: str | None = None) -> Image:
         """Create an Image referencing a raster image file on disk."""
         return cls(path=Path(path), alt=alt)
 
     @classmethod
     def from_bytes(
         cls, data: bytes, fmt: str = "auto", *, alt: str | None = None
-    ) -> "Image":
+    ) -> Image:
         """Create an Image from raw PNG/JPEG/GIF/WebP bytes."""
         return cls(data=data, fmt=fmt, alt=alt)
 
@@ -141,7 +141,7 @@ class Svg:
                 raise ValueError(f"Svg.from_file expects a .svg path, got {str(p)!r}")
 
     @classmethod
-    def from_file(cls, path: str | Path, *, alt: str | None = None) -> "Svg":
+    def from_file(cls, path: str | Path, *, alt: str | None = None) -> Svg:
         """Create an Svg referencing a .svg file on disk."""
         return cls(source=None, path=Path(path), alt=alt)
 

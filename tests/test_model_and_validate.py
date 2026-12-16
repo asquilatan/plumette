@@ -1,13 +1,14 @@
 """Unit tests for Theme, Chrome, media objects, Slide/Container IR, and validation."""
 
-from pathlib import Path
-import pytest
-
-from pluma import Background, Chrome, Deck, Image, Slide, Svg, Theme
-from pluma.model import BulletListBlock, ColumnSplit, CompareSplit, NumberedListBlock, RowSplit
-
 import struct
 import zlib
+from pathlib import Path
+
+import pytest
+
+from pluma import Background, Deck, Image, Slide, Svg, Theme
+from pluma.model import BulletListBlock, ColumnSplit, CompareSplit, NumberedListBlock, RowSplit
+
 
 def _make_png() -> bytes:
     """Create a valid 1x1 RGB white PNG using only stdlib."""
@@ -123,8 +124,10 @@ def test_validation_calibrated_to_lecture_slides() -> None:
     # 28-word full sentence bullet (like 07-01 / 07-02) should produce ZERO warnings
     s.bullets(
         [
-            "In object-oriented programming systems, persistent data objects correspond to "
-            "records stored in a relational database through a clean mapping layer."
+            (
+                "In object-oriented programming systems, persistent data objects correspond to "
+                "records stored in a relational database through a clean mapping layer."
+            )
         ]
     )
     assert deck.check() == []
