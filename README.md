@@ -3,7 +3,7 @@
 Pluma is a PDF-first Python library for building minimalist, PowerPoint-style lecture presentations without Microsoft PowerPoint, LibreOffice, or a browser. Write plain Python to compose slides and export deterministic vector PDFs (or PNG previews).
 
 [![CI](https://github.com/asquilatan/pluma/actions/workflows/ci.yml/badge.svg)](https://github.com/asquilatan/pluma/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/asquilatan/pluma)](https://github.com/asquilatan/pluma/releases)
+[![PyPI](https://img.shields.io/pypi/v/pluma.svg)](https://pypi.org/project/pluma/)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -21,10 +21,8 @@ Licensed under the [MIT License](LICENSE). See [CHANGELOG.md](CHANGELOG.md) for 
 
 ## Installation
 
-Install directly from GitHub:
-
 ```bash
-pip install git+https://github.com/asquilatan/pluma.git
+pip install pluma
 ```
 
 For local development:
