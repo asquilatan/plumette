@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to Pluma are documented here.
+
+## [0.1.0] - 2026-12-16
+
+Initial release of Pluma.
+
+### Added
+- PDF-first Python API (`Deck`, `Slide`, `Container`) with pure backend-agnostic Document Model (IR) ready for future exporters.
+- Embedded Typst compilation backend (`deck.export_pdf`, `deck.to_pdf_bytes`, `deck.export_images`) requiring no PowerPoint, LibreOffice, or browser installation.
+- Minimalist PowerPoint-style defaults: 16:9 canvas, pure flat `#FFFFFF` background, Calibri Light titles, Calibri body, Consolas code, and cross-platform font fallbacks.
+- Composable vertical-flow containers with arbitrary nestable `split()`, `columns()`, `rows()`, and `compare(arrow=True)` layouts.
+- Immutable `Theme` (alias `Style`) and `Chrome` (optional footer, slide numbers, corner logo; auto-hidden on covers/sections/bumpers).
+- Explicit typed media objects: `Image` (`from_file`, `from_bytes`) and `Svg` (inline XML or `from_file`).
+- Recursive rich-text inline markup (`**bold**`, `*italic*`, `***bold italic***`, `__underline__`, `==highlight==`, `` `code` ``, `$LaTeX$`, `[text](color:#HEX)`, and backslash escapes).
+- Offline LaTeX-to-Typst math transpiler for inline and display equations.
+- Syntax-highlighted code blocks with `#FFEE58` line and substring highlighting, tables, and callouts.
+- PowerPoint-style AutoFit down to a readable floor, single-page overflow clipping, and `deck.check(layout=True)` / `strict=True` diagnostics.
+- PEP 561 `py.typed` typing marker.

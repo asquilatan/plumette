@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a bug or rendering issue in Pluma
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Python reproduction
+      description: Paste a short standalone script that reproduces the issue.
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g., Pluma 0.1.0, Python 3.12, Windows 11"
+    validations:
+      required: true
