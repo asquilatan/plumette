@@ -2,6 +2,16 @@
 
 All notable changes to Plumette are documented here.
 
+## [0.1.1] - 2026-12-16
+
+### Changed
+- Raised footer vertical offset (`Theme.footer_margin_bottom = 0.48in`) and automatically reserved bottom body clearance when footer or slide numbers are shown.
+- Replaced Typst's implicit cover paragraph spacing with an explicit `Theme.cover_subtitle_gap` (`0.40in`) for clean title-to-subtitle balance.
+- Tightened intra-item line leading (`0.40em`), widened inter-item spacing (`bullet_gap_pt = 16.0`), and added hierarchy-aware group separation (`bullet_group_gap_pt = 22.0`) between nested sub-bullets and the next top-level bullet.
+- Switched `CalloutBlock` from a left-only accent bar to a full container border (`1.2pt`, `3pt` radius).
+- Slightly scaled inline code (`0.82em` → `0.78em`) so long identifiers stay cleanly inside narrow columns.
+- Updated `examples/lecture_demo.py` and `GUIDE.md` to use bare default slide numbers and flat indented bullet lists, and documented Slide Standards in `GUIDE.md`.
+
 ## [0.1.0] - 2026-12-16
 
 Initial release of Plumette.
