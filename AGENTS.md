@@ -51,11 +51,12 @@ deck.export_pdf("deck.pdf")
 - **Rich inline markup** works in titles, headings, paragraphs, lists, table cells, callouts, and captions:
   - `**bold**`, `*italic*`, `***bold italic***`, `__underline__`, `==highlight==`, `` `code` ``, `$inline LaTeX math$`, `[text](color:#C00000)`, arbitrary nesting, and backslash escapes (`\*`, `\$`).
 - **Slide readability & standards:**
-  - Keep one clear idea per slide with a single-line title (`<= 80` chars) and concise bullets (~10–35 words, `<= 6–8` top-level items, max 2–3 nesting levels).
+  - Adapt density to presentation style: **Lecture / Study decks** support concise full-sentence bullets (~10–35 words, `<= 45` max, `<= 6–8` items, `<= 150` words/slide); **Keynote / Talk decks** should stay tighter (`<= 15–20` words/bullet, `<= 5–6` items, `<= 80–100` words/slide).
+  - Keep one clear idea per slide with a single-line title (`<= 80` chars), code blocks `<= 20` lines, and tables `<= 5` cols × `7` rows.
   - Prefer flat indented strings (`"  Sub-item"`) in `.bullets()` / `.numbered()` over deeply nested tuples or dicts.
   - Prefer `.split()`, `.compare()`, code blocks, tables, and diagrams over walls of raw paragraphs; keep emphasis restrained (`highlight_lines`, `==...==` on only the key lines/terms).
-  - AutoFit gently scales down slightly dense slides down to a readable floor (`0.65x`) and clips rather than spilling onto an accidental extra page; split slides rather than letting AutoFit hit the floor.
-  - Run `deck.check(layout=True)` (or `deck.export_pdf("out.pdf", strict=True)`) to catch missing assets, overly dense lists, or layout overflows.
+  - AutoFit gently scales down slightly dense slides down to a readable floor (`0.65x`) and clips rather than spilling onto an accidental extra page; split slides before AutoFit shrinks to `<= 0.78x`.
+  - Run `deck.check(layout=True)` (non-blocking warnings for readability, `AUTOFIT_SHRUNK`, and `OVERFLOW`; errors for missing assets) or `deck.export_pdf("out.pdf", strict=True)`.
   - Use `deck.export_images("preview_dir/")` when you need PNG renderings to visually inspect generated slides.
 
 ---

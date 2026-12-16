@@ -139,3 +139,24 @@ def test_validation_calibrated_to_lecture_slides() -> None:
     issues = deck.check()
     codes = {i.code for i in issues}
     assert {"LONG_TITLE", "LONG_BULLET", "MISSING_ASSET"} <= codes
+
+
+def test_extended_readability_warnings_are_non_blocking() -> None:
+    deck = Deck()
+
+    # Slide with >150 total words across normal-length bullets
+    s1 = deck.add_slide("Dense Slide")
+    s1.bullets([" ".join(["word"] * 28) for _ in range(6)])  # 168 words
+
+    # Slide with >20 lines of code and >5 columns / >7 rows table
+    s2 = deck.add_slide("Big Code & Table")
+    s2.code("\n".join(f"x_{i} = {i}" for i in range(24)), lang="python")
+    s2.table(
+        headers=["C1", "C2", "C3", "C4", "C5", "C6"],
+        rows=[["a", "b", "c", "d", "e", "f"] for _ in range(8)],
+    )
+
+    issues = deck.check()
+    codes = {i.code for i in issues}
+    assert {"TOO_MANY_WORDS", "LONG_CODE", "LARGE_TABLE"} <= codes
+    assert all(i.severity == "warning" for i in issues)

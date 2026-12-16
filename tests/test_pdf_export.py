@@ -160,3 +160,21 @@ def test_missing_asset_raises_before_compile() -> None:
     deck.add_slide("Broken Image").image("missing_figure_xyz.png")
     with pytest.raises(PlumetteValidationError):
         deck.to_pdf_bytes()
+
+
+def test_autofit_shrunk_warns_without_blocking_export() -> None:
+    deck = Deck()
+    s = deck.add_slide("Moderately Dense Slide")
+    # Fits on 1 page after AutoFit shrinks to <= 0.78x (without overflowing)
+    s.bullets([f"Point {i}: " + "concise explanatory detail text " * 6 for i in range(1, 10)])
+
+    # Non-strict export succeeds cleanly despite warning
+    pdf_bytes = deck.to_pdf_bytes(strict=False)
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        assert len(doc) == 1
+    finally:
+        doc.close()
+
+    issues = deck.check(layout=True)
+    assert any(i.code == "AUTOFIT_SHRUNK" and i.severity == "warning" for i in issues)

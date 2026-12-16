@@ -310,15 +310,22 @@ png_paths = deck.export_images("preview_slides/", ppi=144)
 
 ## Slide Standards
 
-Plumette is opinionated about clean, readable lecture slides. `deck.check(layout=True)`
-flags common readability and overflow issues automatically, and the guidelines below
-cover what works well versus what to avoid:
+Good slide density depends on the presentation style:
+
+- **Lecture / Study slides** (university lectures, technical walkthroughs, self-contained reference decks): full-sentence bullets (~10–35 words, `<= 45` max), `<= 6–8` top-level items, `<= 150` words per slide, code blocks `<= 20` lines, and tables `<= 5` columns × `7` rows.
+- **Keynote / Talk slides** (live talks where slides support your voice rather than replace it): short scannable phrases (`<= 15–20` words per bullet), `<= 5–6` items, `<= 80–100` words per slide, and heavier use of visuals, comparisons, and whitespace.
+
+`deck.check(layout=True)` defaults to Lecture-style thresholds and reports readability and layout issues as **non-blocking warnings** (only missing media assets fail compilation unless you pass `strict=True`):
+
+- `LONG_TITLE` (`> 80` chars), `TOO_MANY_ITEMS` (`> 8` top-level items), `LONG_BULLET` (`> 45` words), `LONG_PARAGRAPH` (`> 70` words), `TOO_MANY_WORDS` (`> 150` words/slide)
+- `LONG_CODE` (`> 20` lines), `LARGE_TABLE` (`> 5` columns or `> 7` rows)
+- `AUTOFIT_SHRUNK` (body scaled `<= 0.78x`) and `OVERFLOW` (still overflows at `0.65x` floor)
 
 | Recommended | Not Recommended |
 | :--- | :--- |
+| **Match density to your style:** full sentences for lecture/study decks; short phrases (`<= 20` words) for live keynotes. | Writing walls of prose on a talk slide, or stripping helpful context from a study deck. |
 | **One core idea per slide** with a single-line title (`<= 80` characters). | Packing multiple unrelated topics or multi-line paragraph titles onto one slide. |
-| **Concise bullets** (short phrases or one full sentence, ~10–35 words; `<= 6–8` top-level items; max 2–3 nesting levels). | Multi-sentence wall-of-text bullets or deeply nested 4+ level lists. |
-| **Flat indented strings** (`"  Sub-item"`) for nested bullets so deck source stays clean and scannable. | Deeply nested tuples or dicts when a flat indented list expresses the same hierarchy. |
+| **Flat indented strings** (`"  Sub-item"`) for nested bullets (max 2–3 levels) so deck source stays clean and scannable. | Deeply nested tuples/dicts or 4+ bullet nesting levels. |
 | **Visual hierarchy via containers:** use `.split()`, `.compare()`, code blocks, tables, or diagrams to break up dense explanations. | Stacking long raw paragraphs top-to-bottom across the whole slide. |
 | **Restrained emphasis:** highlight or bold only the 1–3 key terms or code lines (`highlight_lines`, `==...==`). | Bolding half a sentence or highlighting most lines of a code snippet. |
-| **Flat, uncluttered canvas:** white or subtle flat background, generous whitespace, zero overflow in `deck.check(layout=True)`. | Busy photo backgrounds behind body text, or letting AutoFit shrink content to `0.65x` instead of splitting into two slides. |
+| **Flat, uncluttered canvas:** white or subtle flat background, generous whitespace, and split slides before AutoFit shrinks below `0.78x`. | Busy photo backgrounds behind body text, or cramming a slide until AutoFit hits the `0.65x` floor. |
