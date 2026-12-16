@@ -188,6 +188,8 @@ class Theme:
     margin_right: float = 0.95
     margin_top: float = 0.72
     margin_bottom: float = 0.65
+    footer_margin_bottom: float = 0.48
+    cover_subtitle_gap: float = 0.16
     title_gap: float = 0.36
     block_gap: float = 0.22
     column_gap: float = 0.42
@@ -227,8 +229,9 @@ class Theme:
     caption_pt: float = 13.5
     footer_pt: float = 12.0
     line_spacing: float = 1.15
-    bullet_gap_pt: float = 13.0
-    sub_bullet_gap_pt: float = 7.0
+    bullet_gap_pt: float = 16.0
+    sub_bullet_gap_pt: float = 8.0
+    bullet_group_gap_pt: float = 22.0
 
     # AutoFit policy
     autofit: bool = True

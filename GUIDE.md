@@ -265,8 +265,8 @@ theme = Theme().with_(
 
 chrome = Chrome(
     footer="CS101 · Persistence Programming",
-    slide_numbers=True,
-    number_format="{current} / {total}",
+    slide_numbers=True,                     # renders "2", "3", ... by default
+    # number_format="{current} / {total}",  # optional override if you want totals
     logo="logo.svg",
     logo_position="top-right",
 )

@@ -25,7 +25,6 @@ def build_demo_deck() -> Deck:
         background="#FFFFFF",
         footer="CS101 · Persistence Programming",
         slide_numbers=True,
-        number_format="{current} / {total}",
     )
 
     deck.add_cover("Persistence Programming", subtitle="JDBC & Java Persistence API")
