@@ -13,9 +13,11 @@ Licensed under the [MIT License](LICENSE). See [CHANGELOG.md](CHANGELOG.md) for 
 
 - [Installation](#installation)
 - [Quickstart](#quickstart)
+- [User Guide](GUIDE.md)
 - [Features](#features)
+- [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
-- [Agent Guide](AGENTS.md)
+- [AI Policy](AI_POLICY.md)
 
 ## Installation
 

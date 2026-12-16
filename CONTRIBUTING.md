@@ -30,4 +30,4 @@ pytest -v --basetemp=.pytest_tmp
 - Keep `src/pluma/model.py`, `style.py`, `media.py`, `richtext.py`, `latex_math.py`, and `validate.py` completely free of backend imports (`typst` only lives in `src/pluma/backends/typst_pdf.py`).
 - Commit atomically: one focused logical change per commit.
 - Add or update unit/PDF integration tests under `tests/` for every behavior change.
-- See [AGENTS.md](AGENTS.md) for full module boundaries and authoring rules.
+- See [AI_POLICY.md](AI_POLICY.md) for our policy on AI-assisted contributions and communication.
