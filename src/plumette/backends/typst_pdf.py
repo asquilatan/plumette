@@ -94,7 +94,7 @@ def _render_inline_nodes(nodes: tuple[InlineNode, ...], theme: Theme) -> str:
             parts.append(
                 f'#box(fill: rgb("{theme.code_bg}"), inset: (x: 2.5pt, y: 1pt), '
                 f'outset: (y: 1pt), radius: 2pt, '
-                f'text(font: {_font_tuple(theme.code_font_stack())}, size: 0.82em, '
+                f'text(font: {_font_tuple(theme.code_font_stack())}, size: 0.78em, '
                 f'"{_escape_typst_string(node.code)}"))'
             )
         elif isinstance(node, MathNode):
@@ -186,16 +186,14 @@ _TYPST_PREAMBLE = r"""
   )
 })
 
-#let plumette-bullet(level, sz-l0, sz-l1, sz-l2, gap-l0, gap-l1, body) = {
+#let plumette-bullet(level, sz-l0, sz-l1, sz-l2, gap-after, body) = {
   let indent = if level == 0 { 0in } else if level == 1 { 0.44in } else if level == 2 { 0.84in } else { 1.20in }
   let font-sz = if level == 0 { sz-l0 } else if level == 1 { sz-l1 } else { sz-l2 }
   let marker-w = if level == 0 { 0.28in } else { 0.24in }
-  let before = if level == 0 { 4pt } else { 0pt }
-  let after = if level == 0 { gap-l0 } else { gap-l1 }
   block(
     width: 100%,
-    above: before,
-    below: after,
+    above: 0pt,
+    below: gap-after,
     inset: (left: indent),
     grid(
       columns: (marker-w, 1fr),
@@ -206,17 +204,15 @@ _TYPST_PREAMBLE = r"""
   )
 }
 
-#let plumette-numbered(num, level, sz-l0, sz-l1, sz-l2, gap-l0, gap-l1, body) = {
+#let plumette-numbered(num, level, sz-l0, sz-l1, sz-l2, gap-after, body) = {
   let indent = if level == 0 { 0in } else if level == 1 { 0.44in } else { 0.84in }
   let font-sz = if level == 0 { sz-l0 } else if level == 1 { sz-l1 } else { sz-l2 }
   let marker-w = if level == 0 { 0.36in } else { 0.24in }
-  let before = if level == 0 { 2pt } else { 0pt }
-  let after = if level == 0 { gap-l0 } else { gap-l1 }
   let marker = if level == 0 { [#num.] } else { [•] }
   block(
     width: 100%,
-    above: before,
-    below: after,
+    above: 0pt,
+    below: gap-after,
     inset: (left: indent),
     grid(
       columns: (marker-w, 1fr),
@@ -450,6 +446,19 @@ def _render_image_block(
     return aligned
 
 
+def _item_gap_after(cur_level: int, next_level: int | None, theme: Theme) -> float:
+    """Compute vertical spacing after a list item based on hierarchy transitions."""
+    if next_level is None:
+        return 0.0
+    if cur_level > 0 and next_level == 0:
+        return theme.bullet_group_gap_pt
+    if cur_level == 0 and next_level == 0:
+        return theme.bullet_gap_pt
+    if cur_level > next_level:
+        return theme.bullet_gap_pt * 0.8
+    return theme.sub_bullet_gap_pt
+
+
 def _render_block(
     block: Block,
     theme: Theme,
@@ -478,11 +487,15 @@ def _render_block(
         l0 = block.size if block.size is not None else theme.body_pt
         l1 = min(l0 - 2.5, theme.sub_bullet_pt) if block.size is not None else theme.sub_bullet_pt
         l2 = min(l1 - 2.0, theme.sub_sub_bullet_pt) if block.size is not None else theme.sub_sub_bullet_pt
-        lines = [
-            f"plumette-bullet({it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
-            f"{theme.bullet_gap_pt:.2f}pt * s, {theme.sub_bullet_gap_pt:.2f}pt * s)[{_render_inline(it.text, theme)}]"
-            for it in block.items
-        ]
+        lines = []
+        n_items = len(block.items)
+        for idx, it in enumerate(block.items):
+            nxt_lvl = block.items[idx + 1].level if idx + 1 < n_items else None
+            gap_pt = _item_gap_after(it.level, nxt_lvl, theme)
+            lines.append(
+                f"plumette-bullet({it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
+                f"{gap_pt:.2f}pt * s)[{_render_inline(it.text, theme)}]"
+            )
         return "block(width: 100%, above: 0pt, below: 0pt, {\n  " + "\n  ".join(lines) + "\n})"
 
     if isinstance(block, NumberedListBlock):
@@ -491,13 +504,16 @@ def _render_block(
         l2 = min(l1 - 2.0, theme.sub_sub_bullet_pt) if block.size is not None else theme.sub_sub_bullet_pt
         lines: list[str] = []
         counter = block.start
-        for it in block.items:
+        n_items = len(block.items)
+        for idx, it in enumerate(block.items):
             num = counter if it.level == 0 else 0
             if it.level == 0:
                 counter += 1
+            nxt_lvl = block.items[idx + 1].level if idx + 1 < n_items else None
+            gap_pt = _item_gap_after(it.level, nxt_lvl, theme)
             lines.append(
                 f"plumette-numbered({num}, {it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
-                f"{theme.bullet_gap_pt:.2f}pt * s, {theme.sub_bullet_gap_pt:.2f}pt * s)[{_render_inline(it.text, theme)}]"
+                f"{gap_pt:.2f}pt * s)[{_render_inline(it.text, theme)}]"
             )
         return "block(width: 100%, above: 0pt, below: 0pt, {\n  " + "\n  ".join(lines) + "\n})"
 
@@ -536,7 +552,7 @@ def _render_block(
         inner = "stack(dir: ttb, spacing: 8pt, " + ", ".join(parts) + ")"
         return (
             f'block(width: 100%, fill: rgb("{theme.callout_bg}"), '
-            f'stroke: (left: 3pt + rgb("{accent}")), inset: (x: 14pt, y: 11pt), radius: (right: 2pt), {inner})'
+            f'stroke: 1.2pt + rgb("{accent}"), inset: (x: 14pt, y: 11pt), radius: 3pt, {inner})'
         )
 
     if isinstance(block, SpacerBlock):
@@ -658,8 +674,8 @@ def _render_chrome_overlay(
         pos_map = {
             "top-right": f"top + right, dx: -{theme.margin_right * 0.55:.3f}in, dy: {theme.margin_top * 0.42:.3f}in",
             "top-left": f"top + left, dx: {theme.margin_left * 0.55:.3f}in, dy: {theme.margin_top * 0.42:.3f}in",
-            "bottom-left": f"bottom + left, dx: {theme.margin_left * 0.55:.3f}in, dy: -{theme.margin_bottom * 0.35:.3f}in",
-            "bottom-right": f"bottom + right, dx: -{theme.margin_right * 0.55:.3f}in, dy: -{theme.margin_bottom * 0.35:.3f}in",
+            "bottom-left": f"bottom + left, dx: {theme.margin_left * 0.55:.3f}in, dy: -{theme.footer_margin_bottom:.3f}in",
+            "bottom-right": f"bottom + right, dx: -{theme.margin_right * 0.55:.3f}in, dy: -{theme.footer_margin_bottom:.3f}in",
         }
         place_args = pos_map[chrome.logo_position]
         overlays.append(
@@ -679,7 +695,7 @@ def _render_chrome_overlay(
         right_txt = " · ".join(footer_items["right"])
         body_fonts = _font_tuple(theme.body_font_stack())
         overlays.append(
-            f'place(bottom + left, dx: {theme.margin_left:.3f}in, dy: -0.24in, '
+            f'place(bottom + left, dx: {theme.margin_left:.3f}in, dy: -{theme.footer_margin_bottom:.3f}in, '
             f'box(width: {theme.width_in - theme.margin_left - theme.margin_right:.3f}in, '
             f'text(font: {body_fonts}, size: {theme.footer_pt:.2f}pt, fill: rgb("{theme.muted_color}"), '
             f'grid(columns: (1fr, auto, 1fr), '
@@ -732,28 +748,29 @@ def _render_slide(
         title_pt = (
             theme.cover_title_pt if slide.kind == "cover" else theme.section_title_pt
         )
-        parts = [
+        stack_items = [
             (
-                f'text(font: {title_fonts}, size: {title_pt:.2f}pt, weight: "light", '
-                f'fill: rgb("{theme.text_color}"))[{_render_inline(slide.title or "", theme)}]'
+                f'align(center, text(font: {title_fonts}, size: {title_pt:.2f}pt, weight: "light", '
+                f'fill: rgb("{theme.text_color}"))[{_render_inline(slide.title or "", theme)}])'
             )
         ]
         if slide.subtitle:
-            parts.append(
-                f'v(0.18in)\n  text(font: {body_fonts}, size: {theme.cover_subtitle_pt:.2f}pt, '
-                f'fill: rgb("{theme.muted_color}"))[{_render_inline(slide.subtitle, theme)}]'
+            stack_items.append(
+                f'align(center, text(font: {body_fonts}, size: {theme.cover_subtitle_pt:.2f}pt, '
+                f'fill: rgb("{theme.muted_color}"))[{_render_inline(slide.subtitle, theme)}])'
             )
         if slide.blocks:
-            parts.append("v(0.30in)")
-            parts.append(
+            stack_items.append("v(0.14in)")
+            stack_items.append(
                 "{ let s = 1.0; let avail-h = 3.0in; "
                 + _render_container(slide, theme, assets)
                 + " }"
             )
         body_code = (
-            "align(center + horizon, block(width: 82%, {\n  "
-            + "\n  ".join(parts)
-            + "\n}))"
+            f"align(center + horizon, block(width: 82%, "
+            f"stack(dir: ttb, spacing: {theme.cover_subtitle_gap:.3f}in, "
+            + ", ".join(stack_items)
+            + ")))"
         )
     elif slide.kind == "bumper":
         body_code = (
@@ -789,17 +806,25 @@ def _render_slide(
         else:
             body_code = body_inner
 
+    has_footer = show_chrome and bool(chrome.footer or chrome.slide_numbers)
+    effective_bottom = (
+        max(theme.margin_bottom, theme.footer_margin_bottom + 0.36)
+        if has_footer
+        else theme.margin_bottom
+    )
+    par_leading = max(0.28, (theme.line_spacing - 1.0) * 0.8 + 0.28)
+
     return (
         f"#page(\n"
         f"  width: {theme.width_in:.3f}in,\n"
         f"  height: {theme.height_in:.3f}in,\n"
         f"  margin: (left: {theme.margin_left:.3f}in, right: {theme.margin_right:.3f}in, "
-        f"top: {theme.margin_top:.3f}in, bottom: {theme.margin_bottom:.3f}in),\n"
+        f"top: {theme.margin_top:.3f}in, bottom: {effective_bottom:.3f}in),\n"
         f"  fill: {fill_expr},\n"
         f"  background: {page_bg},\n"
         f")[\n"
         f"  #set text(font: {body_fonts}, size: {theme.body_pt:.2f}pt, fill: rgb(\"{theme.text_color}\"))\n"
-        f"  #set par(leading: {(theme.line_spacing - 1.0) * 1.2 + 0.38:.2f}em, justify: false)\n"
+        f"  #set par(leading: {par_leading:.2f}em, justify: false)\n"
         f"  #{body_code}\n"
         f"]\n"
     )

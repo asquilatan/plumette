@@ -25,7 +25,6 @@ def build_demo_deck() -> Deck:
         background="#FFFFFF",
         footer="CS101 · Persistence Programming",
         slide_numbers=True,
-        number_format="{current} / {total}",
     )
 
     deck.add_cover("Persistence Programming", subtitle="JDBC & Java Persistence API")
@@ -34,30 +33,12 @@ def build_demo_deck() -> Deck:
     s1 = Slide("JPA Entity Relationships")
     s1.bullets(
         [
-            (
-                "**One-to-one**",
-                [
-                    (
-                        "Maps one entity instance to a single target via **@OneToOne** "
-                        "with *cascading* and __lifecycle__ sync."
-                    )
-                ],
-            ),
-            (
-                "**One-to-many**",
-                [
-                    (
-                        "Parent holds a collection via **@OneToMany**; indexed joins run in "
-                        "$O(n \\log n)$ with ==batch fetching==."
-                    )
-                ],
-            ),
-            (
-                "**Many-to-many**",
-                [
-                    "Uses a join table with `javax.persistence` annotations and ***composite keys***."
-                ],
-            ),
+            "**One-to-one**",
+            "  Maps one entity instance to a single target via **@OneToOne** with *cascading* and __lifecycle__ sync.",
+            "**One-to-many**",
+            "  Parent holds a collection via **@OneToMany**; indexed joins run in $O(n \\log n)$ with ==batch fetching==.",
+            "**Many-to-many**",
+            "  Uses a join table with `javax.persistence` annotations and ***composite keys***.",
         ]
     )
     deck.add(s1)

@@ -15,6 +15,7 @@ to nested split layouts, code highlighting, tables, LaTeX math, and custom theme
 - [Images, SVGs, and Backgrounds](#images-svgs-and-backgrounds)
 - [Themes, Fonts, and Chrome](#themes-fonts-and-chrome)
 - [AutoFit, Validation, and Previews](#autofit-validation-and-previews)
+- [Slide Standards](#slide-standards)
 
 ---
 
@@ -118,17 +119,15 @@ s.paragraph("**Bold with *italic*, __underline__, and ==highlight==.**")
 
 ## Lists
 
-Both `.bullets(...)` and `.numbered(...)` accept flat strings, indented strings,
-`(parent, [children])` tuples, or `{"text": ..., "children": [...]}` dicts:
+Both `.bullets(...)` and `.numbered(...)` take a flat list of strings. Indent a
+line by two spaces per nesting level for sub-bullets:
 
 ```python
 s.bullets([
-    ("**One-to-one**", [
-        "Maps one entity to a single target via **@OneToOne**.",
-    ]),
-    ("**One-to-many**", [
-        "Parent holds a collection via **@OneToMany**.",
-    ]),
+    "**One-to-one**",
+    "  Maps one entity to a single target via **@OneToOne**.",
+    "**One-to-many**",
+    "  Parent holds a collection via **@OneToMany**.",
 ])
 
 s.numbered([
@@ -265,8 +264,8 @@ theme = Theme().with_(
 
 chrome = Chrome(
     footer="CS101 · Persistence Programming",
-    slide_numbers=True,
-    number_format="{current} / {total}",
+    slide_numbers=True,                     # renders "2", "3", ... by default
+    # number_format="{current} / {total}",  # optional override if you want totals
     logo="logo.svg",
     logo_position="top-right",
 )
@@ -306,3 +305,20 @@ To visually inspect rendered slides as PNG images:
 ```python
 png_paths = deck.export_images("preview_slides/", ppi=144)
 ```
+
+---
+
+## Slide Standards
+
+Plumette is opinionated about clean, readable lecture slides. `deck.check(layout=True)`
+flags common readability and overflow issues automatically, and the guidelines below
+cover what works well versus what to avoid:
+
+| Recommended | Not Recommended |
+| :--- | :--- |
+| **One core idea per slide** with a single-line title (`<= 80` characters). | Packing multiple unrelated topics or multi-line paragraph titles onto one slide. |
+| **Concise bullets** (short phrases or one full sentence, ~10–35 words; `<= 6–8` top-level items; max 2–3 nesting levels). | Multi-sentence wall-of-text bullets or deeply nested 4+ level lists. |
+| **Flat indented strings** (`"  Sub-item"`) for nested bullets so deck source stays clean and scannable. | Deeply nested tuples or dicts when a flat indented list expresses the same hierarchy. |
+| **Visual hierarchy via containers:** use `.split()`, `.compare()`, code blocks, tables, or diagrams to break up dense explanations. | Stacking long raw paragraphs top-to-bottom across the whole slide. |
+| **Restrained emphasis:** highlight or bold only the 1–3 key terms or code lines (`highlight_lines`, `==...==`). | Bolding half a sentence or highlighting most lines of a code snippet. |
+| **Flat, uncluttered canvas:** white or subtle flat background, generous whitespace, zero overflow in `deck.check(layout=True)`. | Busy photo backgrounds behind body text, or letting AutoFit shrink content to `0.65x` instead of splitting into two slides. |

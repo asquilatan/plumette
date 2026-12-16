@@ -50,9 +50,11 @@ deck.export_pdf("deck.pdf")
 - **Typed media objects:** Pass file paths to `.image("fig.png")`, or wrap in-memory media explicitly with `Image.from_bytes(data)` or `Svg("<svg>...</svg>")` (never pass raw SVG XML as a plain string to `.image()`).
 - **Rich inline markup** works in titles, headings, paragraphs, lists, table cells, callouts, and captions:
   - `**bold**`, `*italic*`, `***bold italic***`, `__underline__`, `==highlight==`, `` `code` ``, `$inline LaTeX math$`, `[text](color:#C00000)`, arbitrary nesting, and backslash escapes (`\*`, `\$`).
-- **Slide readability & overflow checks:**
-  - Concise full-sentence bullets (~10–35 words) are normal; keep one clear idea per slide.
-  - AutoFit gently scales down slightly dense slides down to a readable floor (`0.65x`) and clips rather than spilling onto an accidental extra page.
+- **Slide readability & standards:**
+  - Keep one clear idea per slide with a single-line title (`<= 80` chars) and concise bullets (~10–35 words, `<= 6–8` top-level items, max 2–3 nesting levels).
+  - Prefer flat indented strings (`"  Sub-item"`) in `.bullets()` / `.numbered()` over deeply nested tuples or dicts.
+  - Prefer `.split()`, `.compare()`, code blocks, tables, and diagrams over walls of raw paragraphs; keep emphasis restrained (`highlight_lines`, `==...==` on only the key lines/terms).
+  - AutoFit gently scales down slightly dense slides down to a readable floor (`0.65x`) and clips rather than spilling onto an accidental extra page; split slides rather than letting AutoFit hit the floor.
   - Run `deck.check(layout=True)` (or `deck.export_pdf("out.pdf", strict=True)`) to catch missing assets, overly dense lists, or layout overflows.
   - Use `deck.export_images("preview_dir/")` when you need PNG renderings to visually inspect generated slides.
 
@@ -71,7 +73,6 @@ deck.export_pdf("deck.pdf")
 
 ### Repository Hygiene
 - **Keep planning documents out of this repository.** Design notes and plans belong outside the repo.
-- **No AI-generated branding images, banners, or icons** in the repo.
 - **Commit atomically:** One focused logical change per commit.
 - **Verify before committing:**
   ```powershell
