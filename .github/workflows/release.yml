@@ -48,7 +48,7 @@ jobs:
             gh release upload "$TAG" dist/* --clobber
           else
             gh release create "$TAG" dist/* \
-              --title "Pluma $TAG" \
+              --title "Plumette $TAG" \
               --generate-notes
           fi
 
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/pluma
+      url: https://pypi.org/p/plumette
     permissions:
       id-token: write
     steps:

@@ -55,6 +55,6 @@ jobs:
           whl = glob.glob('dist/*.whl')[0]
           with zipfile.ZipFile(whl) as z:
               names = z.namelist()
-              assert any(n.endswith('pluma/py.typed') for n in names), names
+              assert any(n.endswith('plumette/py.typed') for n in names), names
           print('Verified wheel:', whl)
           "

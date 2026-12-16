@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug or rendering issue in Pluma
+description: Report a bug or rendering issue in Plumette
 labels: ["bug"]
 body:
   - type: textarea
@@ -21,6 +21,6 @@ body:
     id: env
     attributes:
       label: Environment
-      placeholder: "e.g., Pluma 0.1.0, Python 3.12, Windows 11"
+      placeholder: "e.g., Plumette 0.1.0, Python 3.12, Windows 11"
     validations:
       required: true

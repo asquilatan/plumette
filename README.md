@@ -1,9 +1,9 @@
-# Pluma
+# Plumette
 
-Pluma is a PDF-first Python library for building minimalist, PowerPoint-style lecture presentations without Microsoft PowerPoint, LibreOffice, or a browser. Write plain Python to compose slides and export deterministic vector PDFs (or PNG previews).
+Plumette is a PDF-first Python library for building minimalist, PowerPoint-style lecture presentations without Microsoft PowerPoint, LibreOffice, or a browser. Write plain Python to compose slides and export deterministic vector PDFs (or PNG previews).
 
-[![CI](https://github.com/asquilatan/pluma/actions/workflows/ci.yml/badge.svg)](https://github.com/asquilatan/pluma/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/pluma.svg)](https://pypi.org/project/pluma/)
+[![CI](https://github.com/asquilatan/plumette/actions/workflows/ci.yml/badge.svg)](https://github.com/asquilatan/plumette/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/plumette.svg)](https://pypi.org/project/plumette/)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -22,21 +22,21 @@ Licensed under the [MIT License](LICENSE). See [CHANGELOG.md](CHANGELOG.md) for 
 ## Installation
 
 ```bash
-pip install pluma
+pip install plumette
 ```
 
 For local development:
 
 ```bash
-git clone https://github.com/asquilatan/pluma.git
-cd pluma
+git clone https://github.com/asquilatan/plumette.git
+cd plumette
 pip install -e ".[dev]"
 ```
 
 ## Quickstart
 
 ```python
-from pluma import Deck, Slide, Svg
+from plumette import Deck, Slide, Svg
 
 deck = Deck(
     aspect="16:9",            # "16:9", "4:3", "16:10", or (width_in, height_in)

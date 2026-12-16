@@ -1,17 +1,17 @@
-# AGENTS.md — Working With & Contributing to Pluma
+# AGENTS.md — Working With & Contributing to Plumette
 
-## What Pluma Is
-**Pluma** (`import pluma`) is a PDF-first Python library for building minimalist, PowerPoint-style lecture presentations (defaulting to flat `#FFFFFF` white background, 16:9 canvas, Calibri Light titles, and Calibri body text) without requiring PowerPoint, LibreOffice, or a browser.
+## What Plumette Is
+**Plumette** (`import plumette`) is a PDF-first Python library for building minimalist, PowerPoint-style lecture presentations (defaulting to flat `#FFFFFF` white background, 16:9 canvas, Calibri Light titles, and Calibri body text) without requiring PowerPoint, LibreOffice, or a browser.
 
 Internal PDF/PNG compilation uses `typst` (`pip install typst`), hidden behind a backend-agnostic Document Model (IR) so future exporters (such as `.export_pptx()`) can target the exact same `Deck` object.
 
 ---
 
-## Authoring Slides With Pluma (For AI Agents Generating Decks)
+## Authoring Slides With Plumette (For AI Agents Generating Decks)
 
 ### Minimal Pattern
 ```python
-from pluma import Deck, Slide, Svg, Image
+from plumette import Deck, Slide, Svg, Image
 
 deck = Deck(
     aspect="16:9",            # "16:9" | "4:3" | "16:10" | (width_in, height_in)
@@ -58,15 +58,15 @@ deck.export_pdf("deck.pdf")
 
 ---
 
-## Contributing to Pluma (Architecture & Repo Rules)
+## Contributing to Plumette (Architecture & Repo Rules)
 
-### Module Boundaries (`src/pluma/`)
+### Module Boundaries (`src/plumette/`)
 - `style.py` — Immutable `Theme` (alias `Style`), `Chrome`, `Background`, aspect presets, color normalization. Pure Python; no backend imports.
 - `media.py` — Typed `Image` and `Svg` media value objects. Pure Python.
 - `richtext.py` — Recursive-descent inline markup AST parser (`parse_inline`, `strip_inline`). Pure Python.
 - `latex_math.py` — Offline LaTeX math → Typst math transpiler. Pure Python.
 - `model.py` — Backend-agnostic IR (`Deck`, `Slide`, `Container`, and block dataclasses). Keep free of Typst/PPTX coupling; lazy-import backends inside export methods only.
-- `validate.py` — `ValidationIssue`, `PlumaValidationError`, static readability/asset checks.
+- `validate.py` — `ValidationIssue`, `PlumetteValidationError`, static readability/asset checks.
 - `backends/typst_pdf.py` — Only module allowed to import `typst`. Stages media into a temporary root, runs AutoFit measurement, and compiles PDF/PNG bytes.
 
 ### Repository Hygiene

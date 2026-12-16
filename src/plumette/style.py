@@ -1,4 +1,4 @@
-"""Theme, Chrome, Background, and Aspect Ratio configuration for Pluma."""
+"""Theme, Chrome, Background, and Aspect Ratio configuration for Plumette."""
 
 from __future__ import annotations
 

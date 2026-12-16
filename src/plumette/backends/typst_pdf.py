@@ -1,6 +1,6 @@
-"""Typst-powered PDF and PNG rendering backend for Pluma.
+"""Typst-powered PDF and PNG rendering backend for Plumette.
 
-Compiles Pluma's backend-agnostic Document Model (IR) into Typst markup,
+Compiles Plumette's backend-agnostic Document Model (IR) into Typst markup,
 stages file and in-memory media assets into an isolated temporary root,
 applies deterministic PowerPoint-style AutoFit with hard single-page clipping,
 and compiles directly to vector PDF or PNG previews via `typst`.
@@ -38,7 +38,7 @@ from ..model import (
 )
 from ..richtext import CodeNode, InlineNode, MathNode, StyledNode, TextNode, parse_inline
 from ..style import Background, Chrome, Theme
-from ..validate import PlumaValidationError, ValidationIssue, validate_deck
+from ..validate import PlumetteValidationError, ValidationIssue, validate_deck
 
 if TYPE_CHECKING:
     from ..model import Deck
@@ -156,7 +156,7 @@ class _AssetRegistry:
 # ---------------------------------------------------------------------------
 
 _TYPST_PREAMBLE = r"""
-#let pluma-autofit(slide-idx, enabled, steps, render-body) = layout(avail => {
+#let plumette-autofit(slide-idx, enabled, steps, render-body) = layout(avail => {
   let candidates = if enabled { steps } else { (1.0,) }
   let chosen = candidates.last()
   let overflow = 0pt
@@ -186,7 +186,7 @@ _TYPST_PREAMBLE = r"""
   )
 })
 
-#let pluma-bullet(level, sz-l0, sz-l1, sz-l2, gap-l0, gap-l1, body) = {
+#let plumette-bullet(level, sz-l0, sz-l1, sz-l2, gap-l0, gap-l1, body) = {
   let indent = if level == 0 { 0in } else if level == 1 { 0.44in } else if level == 2 { 0.84in } else { 1.20in }
   let font-sz = if level == 0 { sz-l0 } else if level == 1 { sz-l1 } else { sz-l2 }
   let marker-w = if level == 0 { 0.28in } else { 0.24in }
@@ -206,7 +206,7 @@ _TYPST_PREAMBLE = r"""
   )
 }
 
-#let pluma-numbered(num, level, sz-l0, sz-l1, sz-l2, gap-l0, gap-l1, body) = {
+#let plumette-numbered(num, level, sz-l0, sz-l1, sz-l2, gap-l0, gap-l1, body) = {
   let indent = if level == 0 { 0in } else if level == 1 { 0.44in } else { 0.84in }
   let font-sz = if level == 0 { sz-l0 } else if level == 1 { sz-l1 } else { sz-l2 }
   let marker-w = if level == 0 { 0.36in } else { 0.24in }
@@ -227,7 +227,7 @@ _TYPST_PREAMBLE = r"""
   )
 }
 
-#let pluma-arrow(accent) = box(
+#let plumette-arrow(accent) = box(
   width: 0.62in,
   height: 0.44in,
   polygon(
@@ -479,7 +479,7 @@ def _render_block(
         l1 = min(l0 - 2.5, theme.sub_bullet_pt) if block.size is not None else theme.sub_bullet_pt
         l2 = min(l1 - 2.0, theme.sub_sub_bullet_pt) if block.size is not None else theme.sub_sub_bullet_pt
         lines = [
-            f"pluma-bullet({it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
+            f"plumette-bullet({it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
             f"{theme.bullet_gap_pt:.2f}pt * s, {theme.sub_bullet_gap_pt:.2f}pt * s)[{_render_inline(it.text, theme)}]"
             for it in block.items
         ]
@@ -496,7 +496,7 @@ def _render_block(
             if it.level == 0:
                 counter += 1
             lines.append(
-                f"pluma-numbered({num}, {it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
+                f"plumette-numbered({num}, {it.level}, {l0:.2f}pt * s, {l1:.2f}pt * s, {l2:.2f}pt * s, "
                 f"{theme.bullet_gap_pt:.2f}pt * s, {theme.sub_bullet_gap_pt:.2f}pt * s)[{_render_inline(it.text, theme)}]"
             )
         return "block(width: 100%, above: 0pt, below: 0pt, {\n  " + "\n  ".join(lines) + "\n})"
@@ -578,7 +578,7 @@ def _render_block(
         right_body = _render_container(block.right, theme, assets, avail_h_expr="avail-h")
         valign = _typst_valign(block.valign)
         if block.arrow:
-            arrow_expr = f'align(center + horizon, pluma-arrow(rgb("{theme.accent_color}")))'
+            arrow_expr = f'align(center + horizon, plumette-arrow(rgb("{theme.accent_color}")))'
             inner_grid = (
                 f"grid(columns: (1fr, auto, 1fr), column-gutter: {gap:.3f}in, "
                 f"align: ({valign}, center + horizon, {valign}), {left_body}, {arrow_expr}, {right_body})"
@@ -771,7 +771,7 @@ def _render_slide(
         container_expr = _render_container(slide, theme, assets)
 
         body_inner = (
-            f"pluma-autofit({slide_idx}, {'true' if autofit_enabled else 'false'}, "
+            f"plumette-autofit({slide_idx}, {'true' if autofit_enabled else 'false'}, "
             f"{steps_tuple}, (s, avail-h) => {container_expr})"
         )
 
@@ -863,7 +863,7 @@ def _query_overflows(
 
 def check_layout_overflows(deck: Deck) -> list[ValidationIssue]:
     """Run Typst layout measurement to detect any slides that overflow at floor scale."""
-    with tempfile.TemporaryDirectory(prefix="pluma_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="plumette_") as tmp:
         root_dir = Path(tmp)
         assets = _AssetRegistry(root_dir=root_dir)
         typ_src = _build_typst_document(deck, assets)
@@ -877,9 +877,9 @@ def compile_deck_pdf(deck: Deck, *, strict: bool = False) -> bytes:
     static_issues = validate_deck(deck)
     errors = [i for i in static_issues if i.severity == "error"]
     if errors:
-        raise PlumaValidationError(errors)
+        raise PlumetteValidationError(errors)
 
-    with tempfile.TemporaryDirectory(prefix="pluma_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="plumette_") as tmp:
         root_dir = Path(tmp)
         assets = _AssetRegistry(root_dir=root_dir)
         typ_src = _build_typst_document(deck, assets)
@@ -890,7 +890,7 @@ def compile_deck_pdf(deck: Deck, *, strict: bool = False) -> bytes:
             overflow_issues = _query_overflows(typ_file, root_dir, deck.font_paths)
             all_strict = static_issues + overflow_issues
             if all_strict:
-                raise PlumaValidationError(all_strict)
+                raise PlumetteValidationError(all_strict)
 
         result = typst.compile(
             str(typ_file),
@@ -909,9 +909,9 @@ def compile_deck_pngs(
     static_issues = validate_deck(deck)
     errors = [i for i in static_issues if i.severity == "error"]
     if errors:
-        raise PlumaValidationError(errors)
+        raise PlumetteValidationError(errors)
 
-    with tempfile.TemporaryDirectory(prefix="pluma_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="plumette_") as tmp:
         root_dir = Path(tmp)
         assets = _AssetRegistry(root_dir=root_dir)
         typ_src = _build_typst_document(deck, assets)
@@ -922,7 +922,7 @@ def compile_deck_pngs(
             overflow_issues = _query_overflows(typ_file, root_dir, deck.font_paths)
             all_strict = static_issues + overflow_issues
             if all_strict:
-                raise PlumaValidationError(all_strict)
+                raise PlumetteValidationError(all_strict)
 
         result = typst.compile(
             str(typ_file),

@@ -1,4 +1,4 @@
-"""Pure, backend-agnostic Document Model (IR) for Pluma presentations."""
+"""Pure, backend-agnostic Document Model (IR) for Plumette presentations."""
 
 from __future__ import annotations
 

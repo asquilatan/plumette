@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to Pluma are documented here.
+All notable changes to Plumette are documented here.
 
 ## [0.1.0] - 2026-12-16
 
-Initial release of Pluma.
+Initial release of Plumette.
 
 ### Added
 - PDF-first Python API (`Deck`, `Slide`, `Container`) with pure backend-agnostic Document Model (IR) ready for future exporters.

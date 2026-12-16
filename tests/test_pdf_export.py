@@ -7,7 +7,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from pluma import Deck, Image, PlumaValidationError, Slide, Svg
+from plumette import Deck, Image, PlumetteValidationError, Slide, Svg
 
 
 def _make_png() -> bytes:
@@ -150,13 +150,13 @@ def test_overflow_clips_to_single_page_and_strict_raises() -> None:
     issues = deck.check(layout=True)
     assert any(i.code == "OVERFLOW" and i.slide_index == 1 for i in issues)
 
-    # Strict mode raises PlumaValidationError
-    with pytest.raises(PlumaValidationError):
+    # Strict mode raises PlumetteValidationError
+    with pytest.raises(PlumetteValidationError):
         deck.to_pdf_bytes(strict=True)
 
 
 def test_missing_asset_raises_before_compile() -> None:
     deck = Deck()
     deck.add_slide("Broken Image").image("missing_figure_xyz.png")
-    with pytest.raises(PlumaValidationError):
+    with pytest.raises(PlumetteValidationError):
         deck.to_pdf_bytes()

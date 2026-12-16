@@ -1,4 +1,4 @@
-"""Offline LaTeX math to Typst math transpiler for Pluma.
+"""Offline LaTeX math to Typst math transpiler for Plumette.
 
 Translates standard LaTeX math syntax (fractions, roots, sums/integrals/limits,
 Greek letters, relations, arrows, matrices, cases, accents, font commands,
@@ -624,7 +624,7 @@ def _preprocess_text_commands(src: str) -> tuple[str, dict[str, str]]:
         cmd = m.group(1)
         brace_start = m.end() - 1
         raw_content, end_pos = _extract_raw_braced(src, brace_start)
-        key = f"PLUMATEXT{_letters_id(counter)}END"
+        key = f"PLUMETTETEXT{_letters_id(counter)}END"
         counter += 1
         escaped = _escape_typst_string(raw_content)
         if cmd == "textbf":

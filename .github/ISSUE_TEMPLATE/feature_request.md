@@ -9,5 +9,5 @@ Describe the slide layout or workflow you're trying to build.
 
 **Proposed API:**
 ```python
-# Sketch how you'd like to write it in Pluma
+# Sketch how you'd like to write it in Plumette
 ```

@@ -1,4 +1,4 @@
-"""Recursive-descent inline rich-text parser for Pluma.
+"""Recursive-descent inline rich-text parser for Plumette.
 
 Supports arbitrarily nested inline formatting:
 - **bold**

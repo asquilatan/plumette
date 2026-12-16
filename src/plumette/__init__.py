@@ -1,4 +1,4 @@
-"""Pluma: PDF-first minimalist Python presentation library."""
+"""Plumette: PDF-first minimalist Python presentation library."""
 
 from .media import Image, Svg
 from .model import Container, Deck, ListItem, Slide
@@ -11,7 +11,7 @@ from .style import (
     Style,
     Theme,
 )
-from .validate import PlumaValidationError, ValidationIssue
+from .validate import PlumetteValidationError, ValidationIssue
 
 __version__ = "0.1.0"
 
@@ -25,7 +25,7 @@ __all__ = [
     "Deck",
     "Image",
     "ListItem",
-    "PlumaValidationError",
+    "PlumetteValidationError",
     "Slide",
     "Style",
     "Svg",

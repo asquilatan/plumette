@@ -1,4 +1,4 @@
-"""Readability standards and asset validation for Pluma decks."""
+"""Readability standards and asset validation for Plumette decks."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class ValidationIssue:
     message: str
 
 
-class PlumaValidationError(RuntimeError):
+class PlumetteValidationError(RuntimeError):
     """Raised in strict mode when validation errors or layout overflows occur."""
 
     def __init__(self, issues: list[ValidationIssue]) -> None:

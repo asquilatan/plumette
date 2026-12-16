@@ -1,4 +1,4 @@
-"""Typed media value objects (Image and Svg) for Pluma."""
+"""Typed media value objects (Image and Svg) for Plumette."""
 
 from __future__ import annotations
 

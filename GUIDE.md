@@ -1,6 +1,6 @@
-# Pluma User Guide
+# Plumette User Guide
 
-This guide covers building PDF slide decks with Pluma, from simple bullet slides
+This guide covers building PDF slide decks with Plumette, from simple bullet slides
 to nested split layouts, code highlighting, tables, LaTeX math, and custom themes.
 
 ## Table of Contents
@@ -25,13 +25,13 @@ standalone `Slide` and pass it to `deck.add(slide)`, or use the shorthand
 `deck.add_slide(...)`:
 
 ```python
-from pluma import Deck, Slide
+from plumette import Deck, Slide
 
 deck = Deck(aspect="16:9", font="Calibri", background="#FFFFFF")
 
 # Standalone Slide object
 slide = Slide("Overview")
-slide.paragraph("Pluma compiles Python slide trees directly to vector PDFs.")
+slide.paragraph("Plumette compiles Python slide trees directly to vector PDFs.")
 deck.add(slide)
 
 # Shorthand builder
@@ -48,7 +48,7 @@ To keep PDF bytes in memory (for tests or web services), call
 
 ## Slide Types
 
-Pluma provides four slide kinds built on the same `Slide` model:
+Plumette provides four slide kinds built on the same `Slide` model:
 
 - **Content slide (default):** `Slide("Title")` or `deck.add_slide("Title")`
   (omit `title` for titleless layouts).
@@ -224,7 +224,7 @@ For in-memory graphics, wrap them explicitly with typed `Image` or `Svg`
 objects:
 
 ```python
-from pluma import Image, Svg
+from plumette import Image, Svg
 
 s.image(Image.from_bytes(png_bytes))
 s.svg(Svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50">...</svg>'))
@@ -254,7 +254,7 @@ s = deck.add_slide("Custom Slide", background="#F2F4F8")
 color, and typography tokens. Derive customized themes with `.with_(...)`:
 
 ```python
-from pluma import Chrome, Deck, Theme
+from plumette import Chrome, Deck, Theme
 
 theme = Theme().with_(
     aspect="16:9",            # "16:9", "4:3", "16:10", "square", or (w_in, h_in)
@@ -274,7 +274,7 @@ chrome = Chrome(
 deck = Deck(theme=theme, chrome=chrome, font_paths=["./fonts"])
 ```
 
-If `Calibri` is not installed on a Linux or macOS machine, Pluma automatically
+If `Calibri` is not installed on a Linux or macOS machine, Plumette automatically
 falls back through `Carlito`, `Liberation Sans`, and `DejaVu Sans` (or any
 `.ttf`/`.otf` fonts supplied via `font_paths`).
 
@@ -282,7 +282,7 @@ falls back through `Carlito`, `Liberation Sans`, and `DejaVu Sans` (or any
 
 ## AutoFit, Validation, and Previews
 
-By default (`autofit=True`), Pluma measures each content slide and gently scales
+By default (`autofit=True`), Plumette measures each content slide and gently scales
 body text down along `Theme.autofit_steps` (down to `0.65x`) when a slide is
 slightly dense. If content still exceeds the slide height at the minimum floor,
 it is clipped cleanly rather than spilling onto an unintended extra page.

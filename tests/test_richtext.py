@@ -1,6 +1,6 @@
-"""Unit tests for Pluma's recursive rich-text inline parser."""
+"""Unit tests for Plumette's recursive rich-text inline parser."""
 
-from pluma.richtext import CodeNode, MathNode, StyledNode, TextNode, parse_inline, strip_inline
+from plumette.richtext import CodeNode, MathNode, StyledNode, TextNode, parse_inline, strip_inline
 
 
 def test_plain_text_and_empty() -> None:

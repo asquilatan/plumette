@@ -1,8 +1,8 @@
-"""Runnable showcase demonstrating Pluma's core lecture-slide layouts."""
+"""Runnable showcase demonstrating Plumette's core lecture-slide layouts."""
 
 from pathlib import Path
 
-from pluma import Deck, Slide, Svg
+from plumette import Deck, Slide, Svg
 
 ORM_DIAGRAM = Svg(
     """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 150">

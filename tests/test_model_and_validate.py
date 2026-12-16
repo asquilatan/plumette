@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from pluma import Background, Deck, Image, Slide, Svg, Theme
-from pluma.model import BulletListBlock, ColumnSplit, CompareSplit, NumberedListBlock, RowSplit
+from plumette import Background, Deck, Image, Slide, Svg, Theme
+from plumette.model import BulletListBlock, ColumnSplit, CompareSplit, NumberedListBlock, RowSplit
 
 
 def _make_png() -> bytes:

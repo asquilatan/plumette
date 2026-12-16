@@ -1,9 +1,9 @@
-"""Unit tests for Pluma's offline LaTeX-to-Typst math transpiler."""
+"""Unit tests for Plumette's offline LaTeX-to-Typst math transpiler."""
 
 import pytest
 import typst
 
-from pluma.latex_math import latex_to_typst
+from plumette.latex_math import latex_to_typst
 
 
 @pytest.mark.parametrize(
