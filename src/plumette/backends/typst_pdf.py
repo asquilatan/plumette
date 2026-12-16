@@ -173,9 +173,16 @@ _TYPST_PREAMBLE = r"""
   }
   if not fitted {
     metadata((
+      kind: "overflow",
       slide: slide-idx,
       scale: chosen,
       overflow_pt: calc.round(overflow.pt(), digits: 1),
+    ))
+  } else if chosen <= 0.78 {
+    metadata((
+      kind: "autofit_shrunk",
+      slide: slide-idx,
+      scale: chosen,
     ))
   }
   block(
@@ -871,7 +878,10 @@ def _query_overflows(
     entries: list[Any] = json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else raw)
     issues: list[ValidationIssue] = []
     for entry in entries:
-        if isinstance(entry, dict) and "slide" in entry and "overflow_pt" in entry:
+        if not isinstance(entry, dict) or "slide" not in entry:
+            continue
+        kind = entry.get("kind")
+        if kind == "overflow" or "overflow_pt" in entry:
             issues.append(
                 ValidationIssue(
                     slide_index=int(entry["slide"]),
@@ -880,6 +890,18 @@ def _query_overflows(
                     message=(
                         f"Slide content still overflows by {entry['overflow_pt']}pt even at "
                         f"minimum AutoFit scale ({entry['scale']}x); split or shorten content."
+                    ),
+                )
+            )
+        elif kind == "autofit_shrunk":
+            issues.append(
+                ValidationIssue(
+                    slide_index=int(entry["slide"]),
+                    severity="warning",
+                    code="AUTOFIT_SHRUNK",
+                    message=(
+                        f"Slide body was scaled down to {entry['scale']}x by AutoFit; "
+                        "consider trimming or splitting across two slides."
                     ),
                 )
             )
