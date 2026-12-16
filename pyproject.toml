@@ -37,8 +37,17 @@ dev = [
     "pymupdf>=1.24.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/asquilatan/pluma"
+Repository = "https://github.com/asquilatan/pluma"
+Issues = "https://github.com/asquilatan/pluma/issues"
+Changelog = "https://github.com/asquilatan/pluma/blob/main/CHANGELOG.md"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+pluma = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
