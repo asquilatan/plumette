@@ -189,7 +189,7 @@ class Theme:
     margin_top: float = 0.72
     margin_bottom: float = 0.65
     footer_margin_bottom: float = 0.48
-    cover_subtitle_gap: float = 0.16
+    cover_subtitle_gap: float = 0.40
     title_gap: float = 0.36
     block_gap: float = 0.22
     column_gap: float = 0.42
