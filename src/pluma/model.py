@@ -283,7 +283,7 @@ class CompareSplit:
     right: "Container"
     arrow: bool = True
     gap: float | None = None
-    valign: str = "center"
+    valign: str = "top"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -563,7 +563,7 @@ class Container:
         *,
         gap: float | None = None,
         arrow: bool = True,
-        valign: str = "center",
+        valign: str = "top",
     ) -> tuple["Container", "Container"]:
         """Side-by-side before/after comparison layout with an optional center arrow."""
         if valign not in {"top", "center", "bottom"}:
@@ -834,11 +834,16 @@ class Deck:
             )
         )
 
-    def check(self) -> list["ValidationIssue"]:
-        """Run static readability and asset checks across all slides."""
+    def check(self, *, layout: bool = False) -> list["ValidationIssue"]:
+        """Run readability and asset checks; pass layout=True to also detect overflows."""
         from .validate import validate_deck
 
-        return validate_deck(self)
+        issues = validate_deck(self)
+        if layout and not any(i.severity == "error" for i in issues):
+            from .backends.typst_pdf import check_layout_overflows
+
+            issues.extend(check_layout_overflows(self))
+        return issues
 
     def to_typst(self) -> str:
         """Compile the deck IR to Typst markup (primarily for debugging)."""

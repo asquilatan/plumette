@@ -198,7 +198,7 @@ class Theme:
     text_color: str = "#000000"
     muted_color: str = "#555555"
     accent_color: str = "#2B579A"
-    highlight_color: str = "#FFFF00"
+    highlight_color: str = "#FFEE58"
     code_bg: str = "#F7F8FA"
     code_border: str = "#C8D1DC"
     table_header_bg: str = "#F2F4F8"
@@ -226,9 +226,9 @@ class Theme:
     table_pt: float = 18.0
     caption_pt: float = 13.5
     footer_pt: float = 12.0
-    line_spacing: float = 1.25
-    bullet_gap_pt: float = 10.0
-    sub_bullet_gap_pt: float = 6.0
+    line_spacing: float = 1.15
+    bullet_gap_pt: float = 13.0
+    sub_bullet_gap_pt: float = 7.0
 
     # AutoFit policy
     autofit: bool = True
