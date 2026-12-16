@@ -2,6 +2,12 @@
 
 All notable changes to Plumette are documented here.
 
+## [0.1.2] - 2026-12-16
+
+### Added
+- Non-blocking slide quality warnings in `deck.check(layout=True)`: `TOO_MANY_WORDS` (`> 150` prose words/slide), `LONG_CODE` (`> 20` lines), `LARGE_TABLE` (`> 5` columns or `> 7` rows), and `AUTOFIT_SHRUNK` (when AutoFit scales a slide body down to `<= 0.78x`).
+- Documented Lecture / Study vs. Keynote / Talk slide density standards in `GUIDE.md` and `AGENTS.md`.
+
 ## [0.1.1] - 2026-12-16
 
 ### Changed
