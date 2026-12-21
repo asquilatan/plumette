@@ -13,7 +13,7 @@ from .style import (
 )
 from .validate import PlumetteValidationError, ValidationIssue
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "DEFAULT_CHROME",

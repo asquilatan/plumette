@@ -2,6 +2,13 @@
 
 All notable changes to Plumette are documented here.
 
+## [0.1.3] - 2026-12-22
+
+### Changed
+- Tightened default `deck.check()` readability thresholds to calibrated Lecture / Study targets: `TOO_MANY_ITEMS` (`> 5` top-level items), `LONG_BULLET` (`> 35` words), `LONG_PARAGRAPH` (`> 60` words), `TOO_MANY_WORDS` (`> 110` prose words/slide), and `LONG_CODE` (`> 15` lines).
+- Lowered the `AUTOFIT_SHRUNK` warning threshold from `<= 0.78x` to `<= 0.85x`, so mild `0.92x` scaling stays warning-free.
+- Expanded authoring guidance in `GUIDE.md` and `AGENTS.md` covering pre-authoring planning, source fidelity and voice, domain-native visuals, anti-repetition layout choreography, muted semantic colors, and SVG geometry hygiene.
+
 ## [0.1.2] - 2026-12-16
 
 ### Added
