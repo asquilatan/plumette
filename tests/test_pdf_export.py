@@ -165,8 +165,8 @@ def test_missing_asset_raises_before_compile() -> None:
 def test_autofit_shrunk_warns_without_blocking_export() -> None:
     deck = Deck()
     s = deck.add_slide("Moderately Dense Slide")
-    # Fits on 1 page after AutoFit shrinks to <= 0.78x (without overflowing)
-    s.bullets([f"Point {i}: " + "concise explanatory detail text " * 6 for i in range(1, 10)])
+    # Fits on 1 page only after AutoFit shrinks to 0.85x (without overflowing)
+    s.bullets([f"Point {i}: " + "concise explanatory detail text " * 8 for i in range(1, 6)])
 
     # Non-strict export succeeds cleanly despite warning
     pdf_bytes = deck.to_pdf_bytes(strict=False)
@@ -178,3 +178,14 @@ def test_autofit_shrunk_warns_without_blocking_export() -> None:
 
     issues = deck.check(layout=True)
     assert any(i.code == "AUTOFIT_SHRUNK" and i.severity == "warning" for i in issues)
+
+
+def test_autofit_092x_does_not_trigger_shrunk_warning() -> None:
+    deck = Deck()
+    s = deck.add_slide("Moderately Dense Slide")
+    # Fits on 1 page at the mild 0.92x AutoFit step (5 items x 22 words = 110 words)
+    s.bullets([f"Point {i}: " + "concise explanatory detail text " * 5 for i in range(1, 6)])
+
+    issues = deck.check(layout=True)
+    assert not any(i.code == "AUTOFIT_SHRUNK" for i in issues)
+    assert not any(i.code == "OVERFLOW" for i in issues)

@@ -178,7 +178,7 @@ _TYPST_PREAMBLE = r"""
       scale: chosen,
       overflow_pt: calc.round(overflow.pt(), digits: 1),
     ))
-  } else if chosen <= 0.78 {
+  } else if chosen <= 0.85 {
     metadata((
       kind: "autofit_shrunk",
       slide: slide-idx,

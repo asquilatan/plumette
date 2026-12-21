@@ -141,14 +141,56 @@ def test_validation_calibrated_to_lecture_slides() -> None:
     assert {"LONG_TITLE", "LONG_BULLET", "MISSING_ASSET"} <= codes
 
 
+def test_default_readability_thresholds_are_calibrated_to_lecture_slides() -> None:
+    within = Deck()
+    s_items = within.add_slide("Five Items")
+    s_items.bullets(["item"] * 5)
+    s_bullet = within.add_slide("Short Bullet")
+    s_bullet.bullets([" ".join(["word"] * 35)])
+    s_para = within.add_slide("Short Paragraph")
+    s_para.paragraph(" ".join(["word"] * 60))
+    s_code = within.add_slide("Short Code")
+    s_code.code("\n".join(f"x_{i} = {i}" for i in range(15)), lang="python")
+    s_words = within.add_slide("Within Word Budget")
+    s_words.paragraph(" ".join(["word"] * 55))
+    s_words.paragraph(" ".join(["word"] * 55))  # 110 words total
+    assert within.check() == []
+
+    over = Deck()
+    o_items = over.add_slide("Too Many Items")
+    o_items.bullets(["item"] * 6)
+    o_bullet = over.add_slide("Long Bullet")
+    o_bullet.bullets([" ".join(["word"] * 36)])
+    o_para = over.add_slide("Long Paragraph")
+    o_para.paragraph(" ".join(["word"] * 61))
+    o_code = over.add_slide("Long Code")
+    o_code.code("\n".join(f"x_{i} = {i}" for i in range(16)), lang="python")
+    o_words = over.add_slide("Over Word Budget")
+    o_words.paragraph(" ".join(["word"] * 56))
+    o_words.paragraph(" ".join(["word"] * 55))  # 111 words total
+
+    issues = over.check()
+    assert all(i.severity == "warning" for i in issues)
+    by_slide: dict[int, set[str]] = {}
+    for issue in issues:
+        by_slide.setdefault(issue.slide_index, set()).add(issue.code)
+    assert by_slide == {
+        1: {"TOO_MANY_ITEMS"},
+        2: {"LONG_BULLET"},
+        3: {"LONG_PARAGRAPH"},
+        4: {"LONG_CODE"},
+        5: {"TOO_MANY_WORDS"},
+    }
+
+
 def test_extended_readability_warnings_are_non_blocking() -> None:
     deck = Deck()
 
-    # Slide with >150 total words across normal-length bullets
+    # Slide with >110 total words across normal-length bullets
     s1 = deck.add_slide("Dense Slide")
     s1.bullets([" ".join(["word"] * 28) for _ in range(6)])  # 168 words
 
-    # Slide with >20 lines of code and >5 columns / >7 rows table
+    # Slide with >15 lines of code and >5 columns / >7 rows table
     s2 = deck.add_slide("Big Code & Table")
     s2.code("\n".join(f"x_{i} = {i}" for i in range(24)), lang="python")
     s2.table(

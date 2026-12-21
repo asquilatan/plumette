@@ -283,8 +283,11 @@ falls back through `Carlito`, `Liberation Sans`, and `DejaVu Sans` (or any
 
 By default (`autofit=True`), Plumette measures each content slide and gently scales
 body text down along `Theme.autofit_steps` (down to `0.65x`) when a slide is
-slightly dense. If content still exceeds the slide height at the minimum floor,
-it is clipped cleanly rather than spilling onto an unintended extra page.
+slightly dense. Mild scaling to `0.92x` is considered healthy and does not emit a
+layout warning; slides that require `<= 0.85x` emit `AUTOFIT_SHRUNK` so you can
+split or trim them before exporting. If content still exceeds the slide height at
+the minimum floor, it is clipped cleanly rather than spilling onto an unintended
+extra page.
 
 Run static readability checks—or include live layout overflow detection—before
 exporting:
@@ -310,22 +313,70 @@ png_paths = deck.export_images("preview_slides/", ppi=144)
 
 ## Slide Standards
 
-Good slide density depends on the presentation style:
+Plumette is designed for **Lecture / Study decks** (university lectures, technical walkthroughs, self-contained reference decks):
 
-- **Lecture / Study slides** (university lectures, technical walkthroughs, self-contained reference decks): full-sentence bullets (~10–35 words, `<= 45` max), `<= 6–8` top-level items, `<= 150` words per slide, code blocks `<= 20` lines, and tables `<= 5` columns × `7` rows.
-- **Keynote / Talk slides** (live talks where slides support your voice rather than replace it): short scannable phrases (`<= 15–20` words per bullet), `<= 5–6` items, `<= 80–100` words per slide, and heavier use of visuals, comparisons, and whitespace.
+- **Capabilities-first, zero slide-count cap:** Plumette imposes no slide-count limit—long lecture decks (`60–90+` slides) are completely fine. Spread ideas generously across slides instead of compressing a lecture into fewer slides.
+- **Target `1.00x–0.92x` AutoFit:** Slides at full size (`1.00x`) or mild `0.92x` scaling are healthy and do not warn. Split or trim before AutoFit shrinks to `<= 0.85x` (which emits `AUTOFIT_SHRUNK`; floor is `0.65x`).
+- **Calibrated lecture density:** single-line Title Case titles `<= 80` chars; `<= 5` top-level list items; full-sentence top-level bullets `~15–30` words (`<= 35` max), using short fragments only for sub-bullets and diagram labels; paragraphs `<= 60` words; `<= 110` prose words/slide; code blocks `<= 15` lines (at `1.00x`); tables `<= 5` cols × `7` rows.
+- **Headers & deck cadence:** Keep plain, uncluttered titles (avoid decorative accent rules or redundant section kickers); optional soft-gray Table of Contents / Agenda re-orientation slides (`background=#F1F3F5` with bold dark active chapter + muted gray remaining chapters) work well for long decks.
+- **Narrative flow & transitions:** Use smooth **transition statements** to introduce new concepts—never jump abruptly to a new topic or list disconnected fragments. Frame lists and diagrams with a lead-in sentence; prefer flat indented strings (`"  Sub-item"`) in `.bullets()` / `.numbered()` over deeply nested tuples or dicts (max 2–3 levels).
+- **Emphasis & code:** Prefer **`**bold**`** or **muted dark colored bold** (`[**term**](color:#...)`) for key terms. `==highlight==` and code `highlight_lines` are supported **when explicitly requested**, not recommended by default—keep prose and code unhighlighted unless asked.
 
-`deck.check(layout=True)` defaults to Lecture-style thresholds and reports readability and layout issues as **non-blocking warnings** (only missing media assets fail compilation unless you pass `strict=True`):
+### Pre-Authoring Planning, Source Fidelity, and Voice
 
-- `LONG_TITLE` (`> 80` chars), `TOO_MANY_ITEMS` (`> 8` top-level items), `LONG_BULLET` (`> 45` words), `LONG_PARAGRAPH` (`> 70` words), `TOO_MANY_WORDS` (`> 150` words/slide)
-- `LONG_CODE` (`> 20` lines), `LARGE_TABLE` (`> 5` columns or `> 7` rows)
-- `AUTOFIT_SHRUNK` (body scaled `<= 0.78x`) and `OVERFLOW` (still overflows at `0.65x` floor)
+- For long or chapter decks, plan first with a **short topic-group outline** grouped by idea clusters—not per-slide scripts.
+- When adapting a textbook, paper, or reference, follow the source's actual structure, edition, terminology, and examples—do not invent unrelated cold-open hooks or anachronistic concepts the author did not discuss.
+- Write in an **impersonal third-person lecture voice** (never first-person `I`), as if presenting the author's material directly.
+- Pace slides proportionally to the source's depth; use **progressive reveals** (highlighting one layer or region at a time) instead of repeating an identical dense overview graphic on consecutive slides.
+
+### Domain-Native Visual Thinking and Anti-Repetition Choreography
+
+- **Illustrate the actual object, geometry, scene, or math—never default to generic rounded-box-and-arrow flowcharts.** Ask what the concept physically or mathematically looks like: a triangulated wireframe arm with internal bones for skinning, intersecting half-space planes vs. a triangulated dome for geometry, a top-down architectural floorplan for frustum culling/PVS, a side-elevation camera-wall schematic, a 2D trajectory plot for analytic vs. numerical simulation, or real images/code/tables.
+- **Choreograph layout variety across consecutive slides:** Never stamp the same template back-to-back (e.g., `40/60` bullets-left + diagram-right). Rotate deliberately across `38/62` text-left/visual-right, `62/38` visual-left/text-right, `50/50` visual comparison cards (`compare(arrow=False)` with short captions and no bullet wall), top lead-in + full-width schematic/plot, top 2-column math/code + bottom plot/diagram, paragraph + bullets, clean bullet slides, tables, and soft-gray Agenda/TOC dividers (`#F1F3F5`).
+- Reserve state graphs, hub-and-spoke maps, dot-free orthogonal hierarchy trees, and sequence diagrams (up to ~8 interactions) for concepts that are genuinely state machines, taxonomies, or protocols—never as a default crutch for spatial/physical topics. For genuinely dynamic systems, dynamic non-linear diagrams are preferred; use stacked/sequential layouts only when the topic is inherently layered, and avoid generic flat horizontal box-pipelines and junction dots at orthogonal line intersections.
+- Prefer visual-first layouts (40/60 framing + SVG diagram, 50/50 visual comparison cards, top framing + full-width diagram) over text-only bullet walls; prefer `.split()`, `.compare()`, code blocks, tables, and diagrams over walls of raw paragraphs; vary block types across slides for visual rhythm.
+
+### Prose and Diagram Text Relationship
+
+- Prose must **teach the concept directly** and connect to what is drawn—never write meta-sentences that merely narrate the picture (e.g., *"A diagram shows..."*).
+- **Text inside diagrams is a last resort—use it ONLY if necessary.** Keep diagram labels to bare, self-evident spatial anchors (`Shoulder`, `Elbow`, `Wall`). Never dump unexplained shorthand, math notation, or jargon pills inside a drawing (`v1: 0.70...`, `Inset: perturbed normals`); every label in a diagram must map 1-to-1 to what the slide prose already explains.
+
+### Clean Minimalist Visual Style and No Decorative Filler
+
+- Use **clean, minimalist, flat geometric/schematic vector drawings** (plus plots, code-memory layouts, tables, code, and math). **No cartoons, no photos, no screenshots.**
+- **Do not draw diagrams unless necessary:** Never add decorative clip-art or literal filler drawings for a passing word (e.g., do not draw an apple just because a slide mentions apples). Only draw when the visual genuinely clarifies the slide's core idea; otherwise use clean bullets, paragraph + bullets, tables, code, or equations.
+- When a visual is warranted, domain-native vector geometry is preferred over ordinary boxes; keep strokes and fills flat, calm, and schematic.
+
+### Muted Semantic Color Theory
+
+- Apply color ONLY when it carries clear domain meaning, using calm muted tones:
+  - active/rendered/primary = muted steel-blue (`#2B5B84`)
+  - highlight/event/collision/warning = muted ochre (`#B47A2A`)
+  - blocked/occluded/error = muted brick-red (`#A04A4A`)
+  - inactive/culled/neutral = slate grays (`#475569`–`#F1F5F9`)
+- Keep neutral taxonomies and org charts strictly neutral slate; avoid sharp, bright, or neon primaries.
+
+### SVG Geometry Hygiene and Mandatory Visual Verification
+
+- **Z-order:** Emit background fills/gridlines/axes first, connectors/rays/arrows second, opaque shapes/nodes third, and minimal text labels last—lines must never cut across node text.
+- **Bounds & clearance:** Keep every shape and label pill comfortably inside `viewBox` with margin; never let lines or arrows pass through text (use generous offsets or opaque `#FFFFFF` pill halos).
+- **Visual inspection loop:** Always run `deck.check(layout=True)` (aim for zero warnings; use `deck.export_pdf(..., strict=True)`), and export PNGs via `deck.export_images(...)` to visually inspect rendered slides for clipped labels, z-order bugs, physical/math inaccuracies, or repetitive layouts before finalizing.
+
+`deck.check(layout=True)` uses these Lecture / Study thresholds and reports readability and layout issues as **non-blocking warnings** (only missing media assets fail compilation unless you pass `strict=True`):
+
+- `LONG_TITLE` (`> 80` chars), `TOO_MANY_ITEMS` (`> 5` top-level items), `LONG_BULLET` (`> 35` words), `LONG_PARAGRAPH` (`> 60` words), `TOO_MANY_WORDS` (`> 110` words/slide)
+- `LONG_CODE` (`> 15` lines), `LARGE_TABLE` (`> 5` columns or `> 7` rows)
+- `AUTOFIT_SHRUNK` (body scaled `<= 0.85x`) and `OVERFLOW` (still overflows at `0.65x` floor)
 
 | Recommended | Not Recommended |
 | :--- | :--- |
-| **Match density to your style:** full sentences for lecture/study decks; short phrases (`<= 20` words) for live keynotes. | Writing walls of prose on a talk slide, or stripping helpful context from a study deck. |
-| **One core idea per slide** with a single-line title (`<= 80` characters). | Packing multiple unrelated topics or multi-line paragraph titles onto one slide. |
-| **Flat indented strings** (`"  Sub-item"`) for nested bullets (max 2–3 levels) so deck source stays clean and scannable. | Deeply nested tuples/dicts or 4+ bullet nesting levels. |
-| **Visual hierarchy via containers:** use `.split()`, `.compare()`, code blocks, tables, or diagrams to break up dense explanations. | Stacking long raw paragraphs top-to-bottom across the whole slide. |
-| **Restrained emphasis:** highlight or bold only the 1–3 key terms or code lines (`highlight_lines`, `==...==`). | Bolding half a sentence or highlighting most lines of a code snippet. |
-| **Flat, uncluttered canvas:** white or subtle flat background, generous whitespace, and split slides before AutoFit shrinks below `0.78x`. | Busy photo backgrounds behind body text, or cramming a slide until AutoFit hits the `0.65x` floor. |
+| **Capabilities-first, zero slide-count cap:** spread ideas generously across long lecture decks (`60–90+` slides) at `1.00x–0.92x` AutoFit. | Compressing a lecture into fewer slides, or letting AutoFit shrink to `<= 0.85x` toward the `0.65x` floor. |
+| **Calibrated lecture density:** single-line Title Case titles `<= 80` chars; `<= 5` top-level items; full-sentence top-level bullets `~15–30` words (`<= 35` max); paragraphs `<= 60` words; `<= 110` prose words/slide; code blocks `<= 15` lines (at `1.00x`); tables `<= 5` cols × `7` rows. | Short fragments as top-level bullets, walls of prose, or slides exceeding the readability thresholds. |
+| **Headers & deck cadence:** keep plain, uncluttered titles and use optional soft-gray Table of Contents / Agenda re-orientation slides (`background=#F1F3F5` with bold dark active chapter + muted gray remaining chapters) for long decks. | Decorative accent rules, redundant section kickers, or packing multiple unrelated topics onto one slide. |
+| **Narrative flow & transitions:** use smooth **transition statements** and lead-in sentences to introduce concepts and frame lists/diagrams; use flat indented strings (`"  Sub-item"`) for nesting (max 2–3 levels). | Jumping abruptly to a new topic, listing disconnected fragments, deeply nested tuples/dicts, or 4+ nesting levels. |
+| **Source fidelity & voice:** plan long decks with a short topic-group outline; follow the source's structure, edition, terminology, and examples; write in impersonal third-person voice; pace to source depth with progressive reveals. | Inventing unrelated cold-open hooks or anachronisms, first-person `I` narration, or repeating an identical dense overview graphic on consecutive slides. |
+| **Prose & diagram text:** prose teaches the concept directly and connects to the drawing; diagram text is a last resort limited to bare spatial anchors (`Shoulder`, `Elbow`, `Wall`) that map 1-to-1 to prose. | Meta-sentences that merely narrate the picture ("A diagram shows..."), unexplained shorthand/math/jargon pills inside drawings, or decorative filler clip-art. |
+| **Domain-native visuals & layout rhythm:** illustrate the actual object, geometry, scene, or math—never generic rounded-box flowcharts; rotate layouts across `38/62`, `62/38`, `50/50` cards, full-width schematics/plots, math/code headers, paragraphs, bullets, and tables. | Repeating the same template back-to-back, using state/hub/tree/sequence diagrams as a crutch for spatial/physical topics, generic flat horizontal box-pipelines, junction dots, cartoons, photos, or screenshots. |
+| **Muted, semantic color theory:** color diagram elements only for clear domain meaning—steel-blue `#2B5B84` active/rendered/primary, ochre `#B47A2A` event/collision/warning, brick-red `#A04A4A` blocked/occluded/error, slate grays `#475569`–`#F1F5F9` neutral/culled; keep neutral taxonomies/org charts neutral slate. | Arbitrary node colors, or sharp, bright, neon primaries. |
+| **SVG geometry hygiene:** enforce z-order (background fills/gridlines → connectors/rays → opaque shapes → text labels), keep all shapes and label pills inside `viewBox` with margin, and use opaque `#FFFFFF` pill halos so lines never cross text. | Lines cutting through text, labels or shapes clipped by the viewBox, or connectors drawn above labels. |
+| **Verify before finalizing:** run `deck.check(layout=True)`, aim for zero warnings, use `deck.export_pdf(out.pdf, strict=True)` to fail on warnings/missing assets/overflow, and inspect PNGs from `deck.export_images(preview_dir/)` for clipping, z-order bugs, physical/math inaccuracies, and layout repetition. | Exporting without layout checks, strict mode, or visual inspection of rendered slides. |
